@@ -1,0 +1,27 @@
+{
+  "minecraft": {
+    "ram": 4,
+    "gpu_score": 2,
+    "cpu_score": 2
+  },
+  "roblox": {
+    "ram": 4,
+    "gpu_score": 2,
+    "cpu_score": 2
+  },
+  "gta v": {
+    "ram": 8,
+    "gpu_score": 4,
+    "cpu_score": 4
+  },
+  "fortnite": {
+    "ram": 8,
+    "gpu_score": 5,
+    "cpu_score": 4
+  },
+  "cyberpunk 2077": {
+    "ram": 16,
+    "gpu_score": 9,
+    "cpu_score": 7
+  }
+}

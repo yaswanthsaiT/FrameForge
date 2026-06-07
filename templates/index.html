@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>FrameForge V1</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+}
+
+body{
+    font-family:Segoe UI,Arial,sans-serif;
+    background:#0f172a;
+    color:white;
+}
+
+.sidebar{
+    position:fixed;
+    left:0;
+    top:0;
+    width:250px;
+    height:100vh;
+    background:#111827;
+    border-right:1px solid #1f2937;
+    padding:20px;
+}
+
+.logo{
+    font-size:28px;
+    font-weight:bold;
+    margin-bottom:30px;
+}
+
+.nav-item{
+    padding:12px;
+    border-radius:8px;
+    margin-bottom:10px;
+    background:#1e293b;
+}
+
+.main{
+    margin-left:250px;
+    padding:25px;
+}
+
+.card{
+    background:#111827;
+    border:1px solid #1f2937;
+    border-radius:12px;
+    padding:20px;
+    margin-bottom:20px;
+}
+
+.card h2{
+    margin-bottom:15px;
+}
+
+input{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:8px;
+    background:#1e293b;
+    color:white;
+    margin-bottom:10px;
+}
+
+button{
+    background:#2563eb;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:8px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#1d4ed8;
+}
+
+.result{
+    margin-top:15px;
+    background:#1e293b;
+    padding:15px;
+    border-radius:8px;
+}
+
+.good{
+    color:#22c55e;
+}
+
+.bad{
+    color:#ef4444;
+}
+
+.warn{
+    color:#f59e0b;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<div class="logo">
+FrameForge
+</div>
+
+<div class="nav-item">
+Dashboard
+</div>
+
+<div class="nav-item">
+Game Analyzer
+</div>
+
+<div class="nav-item">
+FrameForge AI
+</div>
+
+</div>
+
+<div class="main">
+
+<div class="card">
+
+<h2>System Information</h2>
+
+<div id="systemInfo">
+Loading system information...
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>Game Analyzer</h2>
+
+<input
+id="gameInput"
+placeholder="Enter a game name">
+
+<button onclick="analyzeGame()">
+Analyze
+</button>
+
+<div
+id="gameResult"
+class="result">
+
+Enter a game name to begin.
+
+</div>
+
+</div>
+
+<div class="card">
+
+<h2>FrameForge AI</h2>
+
+<input
+id="aiInput"
+placeholder="Why can't I run Cyberpunk 2077?">
+
+<button onclick="askAI()">
+Ask
+</button>
+
+<div
+id="aiResult"
+class="result">
+
+FrameForge AI Ready.
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+loadSystem();
+
+async function loadSystem(){
+
+    let response =
+    await fetch("/api/system");
+
+    let data =
+    await response.json();
+
+    document.getElementById(
+        "systemInfo"
+    ).innerHTML = `
+
+    <b>CPU</b><br>
+    ${data.cpu}<br><br>
+
+    <b>GPU</b><br>
+    ${data.gpu}<br><br>
+
+    <b>RAM</b><br>
+    ${data.ram}<br><br>
+
+    <b>Storage</b><br>
+    ${data.storage}<br><br>
+
+    <b>OS</b><br>
+    ${data.os}<br><br>
+
+    <b>DIG Score</b><br>
+    ${data.score}
+    `;
+}
+
+async function analyzeGame(){
+
+    let game =
+    document.getElementById(
+        "gameInput"
+    ).value;
+
+    let response =
+    await fetch(
+    `/api/analyze?game=${encodeURIComponent(game)}`
+    );
+
+    let data =
+    await response.json();
+
+    document.getElementById(
+        "gameResult"
+    ).innerHTML = `
+
+    <b>Status:</b>
+    ${data.status}<br><br>
+
+    <b>CPU:</b>
+    ${data.cpu_pass ? "PASS" : "FAIL"}<br>
+
+    <b>GPU:</b>
+    ${data.gpu_pass ? "PASS" : "FAIL"}<br>
+
+    <b>RAM:</b>
+    ${data.ram_pass ? "PASS" : "FAIL"}<br><br>
+
+    <b>Bottleneck:</b>
+    ${data.bottleneck}<br><br>
+
+    <b>Explanation:</b><br>
+    ${data.explanation}
+
+    `;
+}
+
+function askAI(){
+
+    let q =
+    document.getElementById(
+        "aiInput"
+    ).value.toLowerCase();
+
+    let answer =
+    "Please ask about a specific game.";
+
+    if(q.includes("cyberpunk")){
+
+        answer =
+        "Cyberpunk 2077 requires a significantly stronger GPU. Your graphics processor is the primary bottleneck.";
+
+    }
+
+    else if(q.includes("minecraft")){
+
+        answer =
+        "Minecraft is playable and can benefit from optimization mods such as Sodium.";
+
+    }
+
+    else if(q.includes("roblox")){
+
+        answer =
+        "Roblox should run on low to medium settings without major issues.";
+
+    }
+
+    else if(q.includes("fortnite")){
+
+        answer =
+        "Fortnite may run using Performance Mode. The GPU remains the limiting factor.";
+
+    }
+
+    document.getElementById(
+        "aiResult"
+    ).innerHTML = answer;
+}
+
+</script>
+
+</body>
+</html>
